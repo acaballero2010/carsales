@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 interface InspectPhotosRequest {
   photoNames: string[];
@@ -16,8 +17,26 @@ interface InspectPhotosRequest {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`inspect-photos:${ip}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many photo inspection requests. Please wait a moment." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rl.retryAfterSeconds) },
+        }
+      );
+    }
+
     const body = (await req.json()) as InspectPhotosRequest;
-    const count = body.photoCount || body.photoNames?.length || 0;
+    const count = Math.min(20, Math.max(0, Number(body.photoCount || body.photoNames?.length || 0)));
+    if (body.imageBase64 && body.imageBase64.length > 4_000_000) {
+      return NextResponse.json(
+        { error: "Image payload too large (max 3 MB)." },
+        { status: 413 }
+      );
+    }
 
     const geminiKey = process.env.GEMINI_API_KEY;
     if (geminiKey && body.imageBase64) {

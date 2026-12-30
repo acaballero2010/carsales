@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { BodyType, FuelType, VEHICLES } from "@/lib/mock-data";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 interface CarMatchRequest {
   prompt: string;
@@ -124,8 +125,20 @@ function parsePhilippineBuyerIntent(prompt: string): {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`car-match:${ip}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many AI match requests. Please wait a moment and try again." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rl.retryAfterSeconds) },
+        }
+      );
+    }
+
     const body = (await req.json()) as CarMatchRequest;
-    const prompt = (body.prompt || "").trim();
+    const prompt = (body.prompt || "").trim().slice(0, 300);
     if (!prompt) {
       return NextResponse.json(
         { error: "Please describe what kind of car you are looking for." },
@@ -135,7 +148,7 @@ export async function POST(req: Request) {
 
     const pool =
       body.vehicles && body.vehicles.length > 0
-        ? body.vehicles
+        ? body.vehicles.slice(0, 40)
         : VEHICLES.map((v) => ({
             id: v.id,
             year: v.year,

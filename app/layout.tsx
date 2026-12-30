@@ -13,13 +13,33 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "AutoTrust PH — Verified Used Car Marketplace",
+  metadataBase: new URL(
+    "https://autotrust-ph--autotrust-ph-carsales.asia-east1.hosted.app"
+  ),
+  title: {
+    default: "AutoTrust PH — Verified Used Car Marketplace",
+    template: "%s | AutoTrust PH",
+  },
   description:
     "Shop 150-point inspected, flood-free used cars in the Philippines with transparent PHP pricing, instant monthly payment calculators, and verified sellers.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
     apple: "/icon.svg",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_PH",
+    siteName: "AutoTrust PH",
+    title: "AutoTrust PH — Verified Used Car Marketplace",
+    description:
+      "150-point inspected, flood-free used cars across Metro Manila, Cavite, and Cebu with transparent PHP pricing.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AutoTrust PH — Verified Used Car Marketplace",
+    description:
+      "Shop 150-point inspected, flood-free used cars in the Philippines with transparent PHP pricing.",
   },
   appleWebApp: {
     capable: true,

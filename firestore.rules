@@ -21,16 +21,70 @@ service cloud.firestore {
       );
     }
 
-    // Marketplace listings: public read, authenticated create, owner or admin update/delete
+    // Marketplace listings:
+    // - Public read
+    // - Non-admin create must start as 'pending', non-featured, owned by creator
+    // - Non-admin update cannot self-publish or self-feature; admins can manage all
     match /listings/{listingId} {
       allow read: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if isAdmin() || isOwner(resource.data);
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.featured == false &&
+        request.resource.data.ownerUid == request.auth.uid
+      );
+      allow update: if isAdmin() || (
+        isOwner(resource.data) &&
+        request.resource.data.featured == resource.data.featured &&
+        request.resource.data.status != 'published'
+      );
+      allow delete: if isAdmin() || isOwner(resource.data);
     }
 
-    // User profiles, per-user saved vehicles & KYC verification
+    // User profiles, per-user saved vehicles & KYC verification:
+    // - Real users cannot self-escalate role to 'admin' or verificationStatus to 'verified'
+    // - Demo anonymous sessions (sign_in_provider == 'anonymous') retain sandbox access for testing
     match /users/{userId} {
-      allow read, write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        (
+          request.auth.token.firebase.sign_in_provider == 'anonymous' ||
+          (
+            (!('role' in request.resource.data) || request.resource.data.role == 'user') &&
+            (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['unverified', 'pending'])
+          )
+        )
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        (
+          request.auth.token.firebase.sign_in_provider == 'anonymous' ||
+          (
+            request.resource.data.role == resource.data.role &&
+            (
+              request.resource.data.verificationStatus == resource.data.verificationStatus ||
+              (resource.data.verificationStatus == 'unverified' && request.resource.data.verificationStatus == 'pending')
+            )
+          )
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Buyer inquiries (Test Drives, Seller Messages, Offers)
+    match /inquiries/{inquiryId} {
+      allow create: if request.resource.data.vehicleId is string &&
+                       request.resource.data.buyerEmail is string;
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.buyerUid == request.auth.uid ||
+          (request.auth.token.email != null && resource.data.buyerEmail == request.auth.token.email)
+        )
+      );
+      allow update, delete: if isAdmin();
     }
   }
 }

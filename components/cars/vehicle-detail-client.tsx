@@ -32,6 +32,8 @@ import {
 import { Vehicle } from "@/lib/mock-data";
 import { calculateMonthlyPayment, cn, formatMileage, formatPrice, getCodingDay } from "@/lib/utils";
 import { useMarketplace } from "@/components/providers/marketplace-provider";
+import { db, auth } from "@/lib/firebase";
+import { addDoc, collection } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
@@ -180,13 +182,34 @@ export function VehicleDetailClient({
     }
   };
 
-  const handleActionSubmit = (e: React.FormEvent) => {
+  const handleActionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (activeModal === "test-drive") {
+    const type = activeModal;
+
+    if (db && type) {
+      addDoc(collection(db, "inquiries"), {
+        type,
+        vehicleId: vehicle.id,
+        vehicleTitle: `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`,
+        vehiclePrice: vehicle.price,
+        sellerName: vehicle.seller.name,
+        buyerUid: auth?.currentUser?.uid || null,
+        buyerName: buyerName.trim(),
+        buyerEmail: buyerEmail.trim().toLowerCase(),
+        preferredDate: type === "test-drive" ? preferredDate : null,
+        offerAmount: type === "offer" ? Number(offerAmount) || vehicle.price : null,
+        message: type === "message" ? messageText.trim() : null,
+        createdAt: new Date().toISOString(),
+      }).catch(() => {
+        // Non-blocking fallback if offline
+      });
+    }
+
+    if (type === "test-drive") {
       showToast(`Test drive requested for ${preferredDate}! Seller will confirm shortly.`);
-    } else if (activeModal === "message") {
+    } else if (type === "message") {
       showToast(`Message sent to ${vehicle.seller.name}!`);
-    } else if (activeModal === "offer") {
+    } else if (type === "offer") {
       showToast(`Offer of ${formatPrice(Number(offerAmount) || vehicle.price)} submitted!`);
     }
     setActiveModal(null);

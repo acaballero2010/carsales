@@ -17,9 +17,30 @@ export async function generateMetadata({
   if (!vehicle) {
     return { title: "Vehicle Details | AutoTrust PH" };
   }
+  const title = `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim} — ${formatPrice(vehicle.price)}`;
   return {
-    title: `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim} — ${formatPrice(vehicle.price)} | AutoTrust PH`,
+    title,
     description: vehicle.description,
+    openGraph: {
+      title: `${title} | AutoTrust PH`,
+      description: vehicle.description,
+      images: vehicle.images[0]
+        ? [
+            {
+              url: vehicle.images[0],
+              width: 1200,
+              height: 750,
+              alt: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+            },
+          ]
+        : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | AutoTrust PH`,
+      description: vehicle.description,
+      images: vehicle.images[0] ? [vehicle.images[0]] : [],
+    },
   };
 }
 

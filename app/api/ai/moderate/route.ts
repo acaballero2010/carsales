@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 interface ModerationPayload {
   year: number;
@@ -17,7 +18,25 @@ interface ModerationPayload {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`moderate:${ip}`, 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many moderation requests. Please wait a moment." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rl.retryAfterSeconds) },
+        }
+      );
+    }
+
     const listing = (await req.json()) as ModerationPayload;
+    if (!listing || !listing.make || typeof listing.price !== "number") {
+      return NextResponse.json(
+        { error: "Invalid listing payload." },
+        { status: 400 }
+      );
+    }
 
     const geminiKey = process.env.GEMINI_API_KEY;
     if (geminiKey) {
