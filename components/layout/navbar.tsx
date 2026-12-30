@@ -66,28 +66,23 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md pt-safe">
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-sm pt-safe">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
+            className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-md"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+              <ShieldCheck className="h-4 w-4" />
             </span>
-            <div className="flex flex-col">
-              <span className="text-lg font-extrabold tracking-tight text-slate-900 leading-none">
-                AutoTrust PH
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600">
-                150-Pt Verified
-              </span>
-            </div>
+            <span className="text-[17px] font-bold tracking-tight text-slate-900">
+              AutoTrust<span className="font-medium text-slate-400 ml-0.5">PH</span>
+            </span>
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => {
               const active = pathname.startsWith(link.href);
               return (
@@ -95,15 +90,15 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                    "relative inline-flex items-center gap-1.5 py-5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "text-slate-900 font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-slate-900"
+                      : "text-slate-600 hover:text-slate-900"
                   )}
                 >
                   <span>{link.label}</span>
                   {link.href === "/admin" && pendingCount > 0 && (
-                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] font-bold text-white tabular-nums">
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] font-semibold text-white tabular-nums">
                       {pendingCount}
                     </span>
                   )}

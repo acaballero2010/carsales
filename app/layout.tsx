@@ -58,7 +58,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-blue-100 selection:text-blue-900">
+      <body className="min-h-full flex flex-col bg-[#F9F9F8] text-[#111827] selection:bg-blue-100 selection:text-blue-950">
         <MarketplaceProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

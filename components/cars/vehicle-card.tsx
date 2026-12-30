@@ -6,19 +6,19 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Heart,
-  MapPin,
   ShieldCheck,
-  Tag,
   ChevronLeft,
   ChevronRight,
-  Gauge,
-  Fuel,
-  Settings2,
   GitCompareArrows,
 } from "lucide-react";
 import { Vehicle } from "@/lib/mock-data";
-import { calculateMonthlyPayment, cn, formatMileage, formatPrice, getCodingDay } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
+import {
+  calculateMonthlyPayment,
+  cn,
+  formatMileage,
+  formatPrice,
+  getCodingDay,
+} from "@/lib/utils";
 import { useMarketplace } from "@/components/providers/marketplace-provider";
 
 interface VehicleCardProps {
@@ -48,6 +48,8 @@ export function VehicleCard({
   ).monthlyPayment;
 
   const totalImages = vehicle.images.length;
+  const isGreatPrice = vehicle.badges.includes("Great Price");
+  const isVerified = vehicle.badges.includes("Verified");
 
   const nextImage = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -80,11 +82,11 @@ export function VehicleCard({
 
   return (
     <motion.article
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow duration-200 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5"
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-md hover:shadow-slate-900/5"
     >
-      {/* Image Carousel Header */}
+      {/* Photo Carousel */}
       <div
         className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100"
         onTouchStart={handleTouchStart}
@@ -97,43 +99,46 @@ export function VehicleCard({
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             priority={priority}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/35 to-transparent" />
         </Link>
 
-        {/* Top Badges */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {vehicle.badges.includes("Great Price") && (
-            <Badge variant="greatPrice" className="gap-1">
-              <Tag className="h-3 w-3" />
-              Great Price
-            </Badge>
-          )}
-          {vehicle.badges.includes("Verified") && (
-            <Badge variant="verified" className="bg-white/95 backdrop-blur-xs">
-              <ShieldCheck className="h-3 w-3 text-emerald-600" />
-              Verified
-            </Badge>
-          )}
-        </div>
+        {/* Single Restraint Top-Left Label */}
+        {(isGreatPrice || isVerified) && (
+          <div className="pointer-events-none absolute left-3 top-3">
+            {isGreatPrice ? (
+              <span className="inline-flex items-center rounded-md bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold tracking-tight text-white shadow-xs">
+                Great Price
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-slate-800 shadow-xs backdrop-blur-xs">
+                <ShieldCheck className="h-3 w-3 text-emerald-700" />
+                Inspected
+              </span>
+            )}
+          </div>
+        )}
 
-        {/* Favorite Heart Button */}
+        {/* Favorite Heart Toggle */}
         <motion.button
           type="button"
-          whileTap={{ scale: 0.85 }}
+          whileTap={{ scale: 0.88 }}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            toggleSave(vehicle.id, `${vehicle.year} ${vehicle.make} ${vehicle.model}`);
+            toggleSave(
+              vehicle.id,
+              `${vehicle.year} ${vehicle.make} ${vehicle.model}`
+            );
           }}
           aria-label={saved ? "Remove from saved cars" : "Save this car"}
           aria-pressed={saved}
           className={cn(
-            "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full shadow-sm backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+            "absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900",
             saved
-              ? "bg-rose-500 text-white hover:bg-rose-600"
-              : "bg-white/90 text-slate-700 hover:bg-white hover:text-rose-500"
+              ? "bg-rose-500 text-white"
+              : "bg-black/35 text-white backdrop-blur-xs hover:bg-black/55"
           )}
         >
           <Heart className={cn("h-4 w-4", saved && "fill-current")} />
@@ -146,7 +151,7 @@ export function VehicleCard({
               type="button"
               onClick={prevImage}
               aria-label="Previous photo"
-              className="absolute left-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-white/85 p-1.5 text-slate-800 opacity-0 shadow-sm backdrop-blur-xs transition-all hover:bg-white group-hover:opacity-100 md:flex cursor-pointer"
+              className="absolute left-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-white/90 p-1 text-slate-900 opacity-0 shadow-xs transition-opacity hover:bg-white group-hover:opacity-100 md:flex cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -154,7 +159,7 @@ export function VehicleCard({
               type="button"
               onClick={nextImage}
               aria-label="Next photo"
-              className="absolute right-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-white/85 p-1.5 text-slate-800 opacity-0 shadow-sm backdrop-blur-xs transition-all hover:bg-white group-hover:opacity-100 md:flex cursor-pointer"
+              className="absolute right-2 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full bg-white/90 p-1 text-slate-900 opacity-0 shadow-xs transition-opacity hover:bg-white group-hover:opacity-100 md:flex cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -163,7 +168,7 @@ export function VehicleCard({
 
         {/* Carousel Dots */}
         {totalImages > 1 && (
-          <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5">
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1">
             {vehicle.images.map((_, idx) => (
               <button
                 key={idx}
@@ -177,8 +182,8 @@ export function VehicleCard({
                 className={cn(
                   "h-1.5 rounded-full transition-all cursor-pointer",
                   idx === activeImage
-                    ? "w-4 bg-white"
-                    : "w-1.5 bg-white/55 hover:bg-white/80"
+                    ? "w-3.5 bg-white"
+                    : "w-1.5 bg-white/50 hover:bg-white/80"
                 )}
               />
             ))}
@@ -189,88 +194,83 @@ export function VehicleCard({
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-4">
         <Link href={`/cars/${vehicle.id}`} className="group/title block">
+          {/* Title & Trim */}
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
-                <span>
-                  {vehicle.year} • {vehicle.sellerType}
-                </span>
-                <span
-                  className={cn(
-                    "rounded-md px-1.5 py-0.5 text-[10px] font-semibold",
-                    coding.isExempt
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-slate-100 text-slate-600"
-                  )}
-                >
-                  {coding.label}
-                </span>
-              </div>
-              <h3 className="mt-0.5 text-base font-bold leading-snug text-slate-900 transition-colors group-hover/title:text-blue-600">
-                {vehicle.make} {vehicle.model}
+            <div className="min-w-0">
+              <h3 className="truncate text-[15px] font-semibold tracking-tight text-slate-900 group-hover/title:underline">
+                {vehicle.year} {vehicle.make} {vehicle.model}
               </h3>
-              <p className="text-xs text-slate-500 line-clamp-1">{vehicle.trim}</p>
-            </div>
-            <div className="text-right shrink-0">
-              <p className="text-lg font-bold tracking-tight text-slate-900 tabular-nums">
-                {formatPrice(vehicle.price)}
-              </p>
-              <p className="text-[11px] font-medium text-slate-500 tabular-nums">
-                Est. {formatPrice(estMonthly)}/mo
+              <p className="mt-0.5 truncate text-xs text-slate-500">
+                {vehicle.trim}
               </p>
             </div>
+            {isVerified && (
+              <span
+                title="150-Point Inspected"
+                className="mt-0.5 shrink-0 text-emerald-700"
+              >
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+            )}
+          </div>
+
+          {/* Spec Line */}
+          <p className="mt-2.5 truncate text-xs text-slate-600 tabular-nums">
+            {formatMileage(vehicle.mileage)} · {vehicle.transmission} · {vehicle.fuelType}
+          </p>
+
+          {/* Price Row */}
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <p className="text-lg font-bold tracking-tight text-slate-900 tabular-nums">
+              {formatPrice(vehicle.price)}
+            </p>
+            <p className="text-xs text-slate-500 tabular-nums">
+              Est. {formatPrice(estMonthly)}/mo
+            </p>
           </div>
         </Link>
 
         {savings > 20000 && (
-          <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 tabular-nums">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            {formatPrice(savings)} below market avg
+          <p className="mt-1 text-[11px] font-medium text-emerald-700 tabular-nums">
+            {formatPrice(savings)} below market average
           </p>
         )}
 
-        {/* Key Spec Pills */}
-        <div className="mt-3 grid grid-cols-3 gap-1.5 border-y border-slate-100 py-2.5 text-xs text-slate-600">
-          <div className="flex items-center gap-1.5 truncate">
-            <Gauge className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span className="truncate tabular-nums">{formatMileage(vehicle.mileage)}</span>
-          </div>
-          <div className="flex items-center gap-1.5 truncate">
-            <Settings2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span className="truncate">{vehicle.transmission}</span>
-          </div>
-          <div className="flex items-center gap-1.5 truncate">
-            <Fuel className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span className="truncate">{vehicle.fuelType}</span>
-          </div>
-        </div>
-
-        {/* Footer Location + Optional Compare */}
-        <div className="mt-3 flex items-center justify-between gap-2 text-xs text-slate-500">
-          <div className="flex items-center gap-1 truncate">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span className="truncate">{vehicle.location}</span>
-          </div>
-
-          {showCompareToggle ? (
-            <button
-              type="button"
-              onClick={() => toggleCompare(vehicle.id)}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
-                comparing
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              )}
-            >
-              <GitCompareArrows className="h-3.5 w-3.5" />
-              {comparing ? "Comparing" : "Compare"}
-            </button>
-          ) : (
-            <span className="shrink-0 font-medium text-slate-400">
-              {vehicle.listedDaysAgo === 1 ? "Listed today" : `${vehicle.listedDaysAgo}d ago`}
+        {/* Footer Meta */}
+        <div className="mt-auto pt-3">
+          <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
+            <span className="truncate">
+              {vehicle.location}
+              <span className="mx-1.5 text-slate-300">·</span>
+              <span
+                className={
+                  coding.isExempt ? "font-medium text-emerald-700" : undefined
+                }
+              >
+                {coding.label}
+              </span>
             </span>
-          )}
+
+            {showCompareToggle ? (
+              <button
+                type="button"
+                onClick={() => toggleCompare(vehicle.id)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
+                  comparing
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                )}
+              >
+                <GitCompareArrows className="h-3 w-3" />
+                {comparing ? "Added" : "Compare"}
+              </button>
+            ) : (
+              <span className="shrink-0 text-[11px] text-slate-400">
+                {vehicle.listedDaysAgo === 1 ? "New" : `${vehicle.listedDaysAgo}d`}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </motion.article>

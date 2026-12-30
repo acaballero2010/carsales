@@ -19,7 +19,6 @@ import {
   Building2,
   Database,
   RefreshCw,
-  Bot,
   Loader2,
   Users,
 } from "lucide-react";
@@ -553,10 +552,10 @@ export function AdminDashboardClient() {
                           size="sm"
                           variant="outline"
                           onClick={() => runAiTriage(car)}
-                          title="Run AI Fraud & Quality Triage"
+                          title="Run automated pricing & quality check"
                         >
-                          <Bot className="h-3.5 w-3.5 text-blue-600" />
-                          AI Audit
+                          <ShieldCheck className="h-3.5 w-3.5 text-slate-700" />
+                          Risk Check
                         </Button>
                         {car.status !== "published" && (
                           <Button
@@ -673,8 +672,8 @@ export function AdminDashboardClient() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Bot className="h-5 w-5 text-blue-600" />
-              AI Moderation &amp; Risk Audit
+              <ShieldCheck className="h-5 w-5 text-slate-700" />
+              Automated Risk &amp; Quality Audit
             </DialogTitle>
             <DialogDescription>
               {triageTarget &&

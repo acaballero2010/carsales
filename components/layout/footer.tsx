@@ -6,22 +6,22 @@ export function Footer() {
     <footer className="border-t border-slate-200 bg-white pb-24 pt-14 pb-safe md:pb-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
-                <ShieldCheck className="h-5 w-5" />
+          <div className="space-y-3">
+            <Link href="/" className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+                <ShieldCheck className="h-4 w-4" />
               </span>
-              <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                AutoTrust PH
+              <span className="text-[17px] font-bold tracking-tight text-slate-900">
+                AutoTrust<span className="font-medium text-slate-400 ml-0.5">PH</span>
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-600">
-              The modern used car marketplace built on 150-point mechanical inspections, upfront market pricing, and zero-pressure financing.
+              Verified pre-owned cars across Metro Manila, Cavite, and Cebu—every unit inspected on 150 points with clean LTO OR/CR.
             </p>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              7-Day Money-Back Guarantee
-            </div>
+              7-day / 400-km return policy
+            </p>
           </div>
 
           <div>

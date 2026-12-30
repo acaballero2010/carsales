@@ -27,7 +27,6 @@ import {
   Phone,
   FileCheck2,
   Calculator,
-  Bot,
 } from "lucide-react";
 import { Vehicle } from "@/lib/mock-data";
 import { calculateMonthlyPayment, cn, formatMileage, formatPrice, getCodingDay } from "@/lib/utils";
@@ -406,12 +405,79 @@ export function VehicleDetailClient({
               })}
             </div>
 
-            {/* Overview Narrative */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="text-lg font-bold text-slate-900">Vehicle Overview</h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                {vehicle.description}
-              </p>
+            {/* Overview Narrative + CarGurus-Style Deal Rating Meter */}
+            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Vehicle Overview</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  {vehicle.description}
+                </p>
+              </div>
+
+              {/* Price Analysis & Deal Rating Meter */}
+              <div className="border-t border-slate-100 pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                      Philippine Market Price Analysis
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-slate-900 tabular-nums">
+                      {savings > 0
+                        ? `${formatPrice(savings)} below market average (${formatPrice(vehicle.marketAvgPrice)})`
+                        : `Priced in line with local market average (${formatPrice(vehicle.marketAvgPrice)})`}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "rounded-md px-2.5 py-1 text-xs font-bold",
+                      phOwnership.belowMarketPct >= 0.045
+                        ? "bg-emerald-700 text-white"
+                        : phOwnership.belowMarketPct >= 0.015
+                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                        : "bg-slate-100 text-slate-700"
+                    )}
+                  >
+                    {phOwnership.belowMarketPct >= 0.045
+                      ? "Great Deal"
+                      : phOwnership.belowMarketPct >= 0.015
+                      ? "Good Deal"
+                      : "Fair Price"}
+                  </span>
+                </div>
+
+                {/* 4-Segment Deal Gauge */}
+                <div className="mt-4">
+                  <div className="relative grid grid-cols-4 gap-1.5">
+                    <div className="h-2 rounded-l-full bg-emerald-600" />
+                    <div className="h-2 bg-emerald-400/80" />
+                    <div className="h-2 bg-slate-300" />
+                    <div className="h-2 rounded-r-full bg-slate-400" />
+                    {/* Position Marker */}
+                    <div
+                      style={{
+                        left: `${Math.min(
+                          88,
+                          Math.max(
+                            8,
+                            phOwnership.belowMarketPct >= 0.05
+                              ? 14
+                              : phOwnership.belowMarketPct >= 0.02
+                              ? 36
+                              : 58
+                          )
+                        )}%`,
+                      }}
+                      className="absolute -top-1 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-white bg-slate-900 shadow-sm"
+                    />
+                  </div>
+                  <div className="mt-2 grid grid-cols-4 text-[11px] font-medium text-slate-500">
+                    <span className="text-emerald-700 font-semibold">Great Deal</span>
+                    <span>Good Deal</span>
+                    <span>Fair</span>
+                    <span className="text-right">Above Avg</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Tabbed Details: Key Specs, Inspection Checklist, Seller Info, History */}
@@ -518,6 +584,27 @@ export function VehicleDetailClient({
                         </ul>
                       </div>
                     ))}
+                  </div>
+
+                  {/* Transparent Condition & Cosmetic Notes (Carsome / Carvana style) */}
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.06em] text-slate-600">
+                      Inspector Condition &amp; Cosmetic Notes
+                    </h3>
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2 text-xs text-slate-700">
+                      <div className="rounded-lg border border-slate-200/80 bg-white p-3">
+                        <p className="font-semibold text-slate-900">Exterior &amp; Paint</p>
+                        <p className="mt-1 text-slate-600">
+                          Original factory paint depth verified on all major panels. Minor normal-use stone chip on front bumper lip noted during walkthrough.
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-slate-200/80 bg-white p-3">
+                        <p className="font-semibold text-slate-900">Cabin, Tires &amp; Flood Check</p>
+                        <p className="mt-1 text-slate-600">
+                          Dry carpet padding, clean seat rails, and zero silt under dashboard. All four tires have ~75% tread remaining; spare tire &amp; jack complete.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </TabsContent>
 
@@ -792,28 +879,26 @@ export function VehicleDetailClient({
               </div>
             </section>
 
-            {/* AI Total-Cost-of-Ownership (TCO) & Negotiation Offer Coach */}
+            {/* Monthly Ownership Cost & Market Offer Guide */}
             <section
-              aria-label="AI Total Cost of Ownership and Offer Coach"
-              className="rounded-2xl border border-slate-200 bg-white p-6"
+              aria-label="Monthly ownership cost and offer guide"
+              className="rounded-xl border border-slate-200 bg-white p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-blue-600">
-                    <Bot className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h2 className="text-lg font-bold text-slate-900">
-                      AI Ownership Cost &amp; Offer Coach
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      True monthly budget including PH fuel ({phOwnership.kmPerLiter} km/L @ ₱{phOwnership.pumpPrice}/L) &amp; upkeep
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                    Total Ownership Estimate
+                  </p>
+                  <h2 className="mt-0.5 text-lg font-bold text-slate-900">
+                    Monthly running cost &amp; offer guide
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Includes loan amortization, fuel ({phOwnership.kmPerLiter} km/L at ₱{phOwnership.pumpPrice}/L), insurance &amp; PMS reserve
+                  </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-medium text-slate-500">True Monthly Cost</p>
-                  <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                  <p className="text-xs font-medium text-slate-500">Est. total / month</p>
+                  <p className="text-2xl font-bold text-slate-900 tabular-nums">
                     {formatPrice(phOwnership.trueMonthlyCost)}
                     <span className="text-sm font-medium text-slate-500">/mo</span>
                   </p>
@@ -858,11 +943,11 @@ export function VehicleDetailClient({
                 </div>
               </div>
 
-              {/* AI Negotiation Tip */}
-              <div className="mt-5 flex flex-col justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50/50 p-4 sm:flex-row sm:items-center">
+              {/* Market Offer Guidance */}
+              <div className="mt-5 flex flex-col justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                    AI Negotiation Strategy
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                    Market Offer Guidance
                   </p>
                   <p className="mt-1 text-sm text-slate-800">
                     Suggested opening offer:{" "}

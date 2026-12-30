@@ -14,7 +14,6 @@ import {
   UploadCloud,
   X,
   ShieldCheck,
-  Bot,
   Loader2,
   CloudCheck,
   AlertCircle,
@@ -700,21 +699,16 @@ export function SellWizardClient() {
                     ))}
                   </div>
 
-                  {/* AI Photo Inspector & Auto-Fill Panel */}
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                  {/* Photo Quality & Description Assistant */}
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-600">
-                          <Bot className="h-5 w-5" />
-                        </span>
-                        <div>
-                          <p className="text-sm font-bold text-slate-900">
-                            AI Photo Inspector &amp; Auto-Fill
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            Checks photo angles and drafts your listing description automatically.
-                          </p>
-                        </div>
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          Photo checklist &amp; description helper
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Checks key buyer angles and drafts a clean listing summary automatically.
+                        </p>
                       </div>
                       <Button
                         type="button"
@@ -726,9 +720,9 @@ export function SellWizardClient() {
                         {aiInspecting ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
-                          <Bot className="h-3.5 w-3.5 text-blue-600" />
+                          <Camera className="h-3.5 w-3.5 text-slate-700" />
                         )}
-                        {aiInspecting ? "Analyzing..." : "Analyze Photos"}
+                        {aiInspecting ? "Checking..." : "Check photos"}
                       </Button>
                     </div>
 
@@ -736,9 +730,9 @@ export function SellWizardClient() {
                       <div className="mt-4 space-y-3 border-t border-slate-200 pt-3">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-slate-600">
-                            Photo Quality Score ({aiPhotoReport.poweredBy})
+                            Photo completeness score
                           </span>
-                          <span className="font-extrabold text-emerald-700 tabular-nums">
+                          <span className="font-bold text-emerald-700 tabular-nums">
                             {aiPhotoReport.qualityScore}/100
                           </span>
                         </div>
