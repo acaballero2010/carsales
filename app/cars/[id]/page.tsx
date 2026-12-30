@@ -1,8 +1,7 @@
-import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { VEHICLES, getSimilarVehicles, getVehicleById } from "@/lib/mock-data";
 import { formatPrice } from "@/lib/utils";
-import { VehicleDetailClient } from "@/components/cars/vehicle-detail-client";
+import { VehicleDetailLoader } from "@/components/cars/vehicle-detail-loader";
 
 export function generateStaticParams() {
   return VEHICLES.map((vehicle) => ({ id: vehicle.id }));
@@ -16,10 +15,10 @@ export async function generateMetadata({
   const { id } = await params;
   const vehicle = getVehicleById(id);
   if (!vehicle) {
-    return { title: "Vehicle Not Found | AutoTrust" };
+    return { title: "Vehicle Details | AutoTrust PH" };
   }
   return {
-    title: `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim} — ${formatPrice(vehicle.price)} | AutoTrust`,
+    title: `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim} — ${formatPrice(vehicle.price)} | AutoTrust PH`,
     description: vehicle.description,
   };
 }
@@ -31,17 +30,13 @@ export default async function VehicleDetailPage({
 }) {
   const { id } = await params;
   const vehicle = getVehicleById(id);
-
-  if (!vehicle) {
-    notFound();
-  }
-
-  const similarVehicles = getSimilarVehicles(vehicle, 4);
+  const similarVehicles = vehicle ? getSimilarVehicles(vehicle, 4) : [];
 
   return (
-    <VehicleDetailClient
-      vehicle={vehicle}
-      similarVehicles={similarVehicles}
+    <VehicleDetailLoader
+      id={id}
+      initialVehicle={vehicle}
+      initialSimilar={similarVehicles}
     />
   );
 }

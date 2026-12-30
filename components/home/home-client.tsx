@@ -24,7 +24,6 @@ import {
 import {
   VEHICLES,
   MAKES,
-  BODY_TYPES,
   LOCATIONS,
   BodyType,
 } from "@/lib/mock-data";

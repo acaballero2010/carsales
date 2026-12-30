@@ -23,10 +23,13 @@ export async function POST(req: Request) {
     if (geminiKey && body.imageBase64) {
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`,
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": geminiKey,
+            },
             body: JSON.stringify({
               contents: [
                 {
@@ -69,7 +72,7 @@ Return strictly valid JSON:
             const parsed = JSON.parse(rawText);
             return NextResponse.json({
               ...parsed,
-              poweredBy: "Gemini 2.5 Flash Vision",
+              poweredBy: "Gemini 3.5 Flash Lite Vision",
             });
           }
         }

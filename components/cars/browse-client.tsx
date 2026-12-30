@@ -15,6 +15,7 @@ import {
   ArrowRight,
   GitCompareArrows,
   Loader2,
+  MapPin,
 } from "lucide-react";
 import {
   VEHICLES,
@@ -41,6 +42,24 @@ import { useMarketplace } from "@/components/providers/marketplace-provider";
 
 type SortOption = "best" | "price-asc" | "newest" | "mileage-asc";
 
+type HubKey = "all" | "south" | "central" | "north" | "visayas";
+
+const PH_HUBS: { id: HubKey; label: string; cities: string[] }[] = [
+  { id: "all", label: "All Philippines", cities: [] },
+  {
+    id: "south",
+    label: "South Metro & Cavite",
+    cities: ["Las Piñas, Metro Manila", "Alabang, Muntinlupa", "Bacoor, Cavite"],
+  },
+  {
+    id: "central",
+    label: "Makati, BGC & Pasig",
+    cities: ["Makati, Metro Manila", "BGC, Taguig", "Pasig, Metro Manila"],
+  },
+  { id: "north", label: "Quezon City", cities: ["Quezon City"] },
+  { id: "visayas", label: "Cebu", cities: ["Cebu City"] },
+];
+
 interface FilterState {
   query: string;
   make: string;
@@ -54,6 +73,7 @@ interface FilterState {
   colors: string[];
   sellerType: "All" | SellerType;
   location: string;
+  hub: HubKey;
 }
 
 const DEFAULT_FILTERS: FilterState = {
@@ -69,6 +89,7 @@ const DEFAULT_FILTERS: FilterState = {
   colors: [],
   sellerType: "All",
   location: "",
+  hub: "all",
 };
 
 export function BrowseClient() {
@@ -229,6 +250,10 @@ export function BrowseClient() {
         return false;
       }
       if (filters.location && v.location !== filters.location) return false;
+      if (filters.hub !== "all") {
+        const hubObj = PH_HUBS.find((h) => h.id === filters.hub);
+        if (hubObj && !hubObj.cities.includes(v.location)) return false;
+      }
       return true;
     });
 
@@ -331,6 +356,16 @@ export function BrowseClient() {
         label: filters.location,
         onRemove: () => setFilters((p) => ({ ...p, location: "" })),
       });
+    }
+    if (filters.hub !== "all") {
+      const hubObj = PH_HUBS.find((h) => h.id === filters.hub);
+      if (hubObj) {
+        chips.push({
+          key: "hub",
+          label: hubObj.label,
+          onRemove: () => setFilters((p) => ({ ...p, hub: "all" })),
+        });
+      }
     }
     return chips;
   }, [filters]);
@@ -751,6 +786,41 @@ export function BrowseClient() {
           )}
         </AnimatePresence>
       </section>
+
+      {/* Regional PH Hub Quick-Filter Bar */}
+      <div
+        aria-label="Filter by Philippine region hub"
+        className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+      >
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-500 mr-1">
+          <MapPin className="h-3.5 w-3.5 text-slate-400" />
+          Hubs:
+        </span>
+        {PH_HUBS.map((hub) => {
+          const active = filters.hub === hub.id;
+          return (
+            <button
+              key={hub.id}
+              type="button"
+              onClick={() =>
+                setFilters((p) => ({
+                  ...p,
+                  hub: hub.id,
+                  location: "",
+                }))
+              }
+              className={cn(
+                "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+                active
+                  ? "border-slate-900 bg-slate-900 text-white shadow-xs"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+              )}
+            >
+              {hub.label}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Active Filter Chips */}
       <AnimatePresence>

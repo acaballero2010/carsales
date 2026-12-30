@@ -332,7 +332,7 @@ export function MarketplaceProvider({
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(() => Boolean(auth));
   const [allUsers, setAllUsers] = useState<AuthUser[]>([]);
   const [listings, setListings] = useState<ManagedVehicle[]>(buildInitialListings);
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -342,29 +342,33 @@ export function MarketplaceProvider({
   const [firestoreDocCount, setFirestoreDocCount] = useState(0);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Hydrate listings & guest saved/compare from localStorage
+  // Hydrate listings & compare from localStorage asynchronously after mount
   useEffect(() => {
-    try {
-      const rawListings = localStorage.getItem(LISTINGS_STORAGE_KEY);
-      if (rawListings) {
-        const parsed = JSON.parse(rawListings);
-        if (Array.isArray(parsed) && parsed.length > 0) setListings(parsed);
-      }
-      const rawCompare = localStorage.getItem(COMPARE_STORAGE_KEY);
-      if (rawCompare) {
-        const parsed = JSON.parse(rawCompare);
-        if (Array.isArray(parsed)) setCompareIds(parsed.slice(0, 3));
-      }
-    } catch {}
-    setHydrated(true);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const rawListings = localStorage.getItem(LISTINGS_STORAGE_KEY);
+        if (rawListings) {
+          const parsed = JSON.parse(rawListings);
+          if (Array.isArray(parsed) && parsed.length > 0) setListings(parsed);
+        }
+        const rawCompare = localStorage.getItem(COMPARE_STORAGE_KEY);
+        if (rawCompare) {
+          const parsed = JSON.parse(rawCompare);
+          if (Array.isArray(parsed)) setCompareIds(parsed.slice(0, 3));
+        }
+      } catch {}
+      setHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Real Firebase onAuthStateChanged listener + per-user savedIds & verificationStatus
   useEffect(() => {
-    if (!auth) {
-      setAuthLoading(false);
-      return;
-    }
+    if (!auth) return;
 
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
@@ -513,10 +517,7 @@ export function MarketplaceProvider({
 
   // Subscribe to Firestore users collection when signed in as Admin (for KYC Review tab)
   useEffect(() => {
-    if (!db || !user || user.role !== "admin") {
-      setAllUsers([]);
-      return;
-    }
+    if (!db || !user || user.role !== "admin") return;
     const unsub = onSnapshot(
       collection(db, "users"),
       (snapshot) => {
@@ -1125,7 +1126,7 @@ export function MarketplaceProvider({
           syncSeedToFirestore,
           user,
           authLoading,
-          allUsers,
+          allUsers: user?.role === "admin" ? allUsers : [],
           login,
           register,
           loginWithGoogle,
