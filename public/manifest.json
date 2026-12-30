@@ -1,0 +1,19 @@
+{
+  "name": "AutoTrust PH — Verified Used Car Marketplace",
+  "short_name": "AutoTrust PH",
+  "description": "Shop 150-point inspected used cars in the Philippines with transparent PHP pricing, flood-free verification, and instant financing estimates.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2563EB",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
