@@ -285,7 +285,7 @@ export function SellWizardClient() {
       {/* Header */}
       <div className="text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs">
-          <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
           Zero Listing Fees • Verified Buyers Only
         </span>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
@@ -301,7 +301,7 @@ export function SellWizardClient() {
         <div className="relative flex items-center justify-between">
           <div className="absolute left-0 right-0 top-5 h-1 rounded-full bg-slate-200" />
           <motion.div
-            className="absolute left-0 top-5 h-1 rounded-full bg-blue-600"
+            className="absolute left-0 top-5 h-1 rounded-full bg-slate-900"
             initial={false}
             animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.3 }}
@@ -324,7 +324,7 @@ export function SellWizardClient() {
                     completed
                       ? "border-emerald-600 bg-emerald-600 text-white"
                       : active
-                      ? "border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-600/20"
+                      ? "border-slate-900 bg-slate-900 text-white shadow-sm"
                       : "border-slate-200 bg-white text-slate-400"
                   )}
                 >
@@ -522,7 +522,7 @@ export function SellWizardClient() {
                       className={cn(
                         "rounded-2xl border p-4 text-left transition-all cursor-pointer",
                         condition === item.level
-                          ? "border-blue-600 bg-blue-50/70 ring-2 ring-blue-600/20"
+                          ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900"
                           : "border-slate-200 bg-white hover:border-slate-300"
                       )}
                     >
@@ -547,7 +547,7 @@ export function SellWizardClient() {
                         className={cn(
                           "rounded-xl border py-2.5 text-xs font-semibold cursor-pointer",
                           accidents === opt
-                            ? "border-blue-600 bg-blue-600 text-white"
+                            ? "border-slate-900 bg-slate-900 text-white"
                             : "border-slate-200 text-slate-700 hover:bg-slate-50"
                         )}
                       >
@@ -568,7 +568,7 @@ export function SellWizardClient() {
                         className={cn(
                           "rounded-xl border py-2.5 text-xs font-semibold cursor-pointer",
                           titleStatus === opt
-                            ? "border-blue-600 bg-blue-600 text-white"
+                            ? "border-slate-900 bg-slate-900 text-white"
                             : "border-slate-200 text-slate-700 hover:bg-slate-50"
                         )}
                       >
@@ -630,7 +630,7 @@ export function SellWizardClient() {
                 className={cn(
                   "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 text-center transition-colors cursor-pointer",
                   isDragging
-                    ? "border-blue-600 bg-blue-50/70"
+                    ? "border-slate-900 bg-slate-100"
                     : "border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-slate-50"
                 )}
               >
@@ -644,7 +644,7 @@ export function SellWizardClient() {
                 />
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs">
                   {uploadingPhotos ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                    <Loader2 className="h-6 w-6 animate-spin text-slate-700" />
                   ) : (
                     <UploadCloud className="h-6 w-6" />
                   )}

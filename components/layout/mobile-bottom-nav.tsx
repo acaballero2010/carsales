@@ -46,7 +46,7 @@ export function MobileBottomNav() {
             href="/cars"
             className={cn(
               "flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition-colors",
-              pathname === "/cars" ? "text-blue-600" : "text-slate-500"
+              pathname === "/cars" ? "text-slate-900 font-semibold" : "text-slate-500"
             )}
           >
             <Search className="h-5 w-5" />
@@ -57,7 +57,7 @@ export function MobileBottomNav() {
             href="/saved"
             className={cn(
               "relative flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition-colors",
-              pathname === "/saved" ? "text-blue-600" : "text-slate-500"
+              pathname === "/saved" ? "text-slate-900 font-semibold" : "text-slate-500"
             )}
           >
             <span className="relative">
@@ -75,10 +75,10 @@ export function MobileBottomNav() {
             href="/sell"
             className={cn(
               "flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-semibold transition-colors",
-              pathname === "/sell" ? "text-blue-600" : "text-slate-700"
+              pathname === "/sell" ? "text-slate-900" : "text-slate-700"
             )}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white shadow-xs">
               <PlusCircle className="h-5 w-5" />
             </span>
             <span className="-mt-0.5">Sell</span>
@@ -104,7 +104,7 @@ export function MobileBottomNav() {
             className={cn(
               "flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium cursor-pointer",
               pathname === "/my-listings" || pathname === "/admin" || pathname === "/login"
-                ? "text-blue-600"
+                ? "text-slate-900 font-semibold"
                 : "text-slate-500"
             )}
           >
@@ -132,7 +132,7 @@ export function MobileBottomNav() {
                   className={cn(
                     "flex items-center justify-between rounded-xl p-3.5 text-sm font-semibold",
                     user.role === "admin"
-                      ? "bg-blue-50 text-blue-800"
+                      ? "bg-slate-900 text-white"
                       : user.verificationStatus === "verified"
                       ? "bg-emerald-50 text-emerald-800"
                       : "bg-slate-100 text-slate-700"

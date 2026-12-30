@@ -102,7 +102,7 @@ export function LoginClient() {
   if (authLoading) {
     return (
       <div className="mx-auto flex max-w-md items-center justify-center px-4 py-24">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+        <Loader2 className="h-6 w-6 animate-spin text-slate-700" />
       </div>
     );
   }
@@ -115,7 +115,7 @@ export function LoginClient() {
           animate={{ opacity: 1, y: 0 }}
           className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-lg font-bold text-white">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-200 text-lg font-bold text-slate-800">
             {user.name
               .split(" ")
               .map((w) => w[0])
@@ -175,7 +175,7 @@ export function LoginClient() {
       >
         {/* Header */}
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
@@ -306,7 +306,7 @@ export function LoginClient() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -380,7 +380,7 @@ export function LoginClient() {
                 await loginAsDemo("user");
                 router.push("/my-listings");
               }}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-left transition-colors hover:border-slate-400 hover:bg-slate-100/70 cursor-pointer"
             >
               <div>
                 <p className="text-xs font-bold text-slate-900">
@@ -401,7 +401,7 @@ export function LoginClient() {
                 await loginAsDemo("admin");
                 router.push("/admin");
               }}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-left transition-colors hover:border-slate-400 hover:bg-slate-100/70 cursor-pointer"
             >
               <div>
                 <p className="text-xs font-bold text-slate-900">

@@ -43,7 +43,16 @@ const QUICK_SHORTCUTS = [
 
 export function HomeClient() {
   const router = useRouter();
-  const { publishedListings } = useMarketplace();
+  const { publishedListings, recentlyViewedIds, listings } = useMarketplace();
+
+  const recentlyViewedVehicles = useMemo(
+    () =>
+      recentlyViewedIds
+        .map((id) => listings.find((v) => v.id === id))
+        .filter((v): v is NonNullable<typeof v> => Boolean(v))
+        .slice(0, 4),
+    [recentlyViewedIds, listings]
+  );
 
   // Quick-search state
   const [make, setMake] = useState("");
@@ -289,8 +298,55 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* 2. SHOP BY BRAND STRIP + INVENTORY BY BODY TYPE */}
+      {/* 2. RECENTLY VIEWED + SHOP BY BRAND + INVENTORY */}
       <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        {/* Recently Viewed Strip (Shows automatically once user views cars) */}
+        {recentlyViewedVehicles.length > 0 && (
+          <div className="mb-10 border-b border-slate-200 pb-8">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
+                Recently viewed
+              </p>
+              <Link
+                href="/saved"
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900"
+              >
+                Saved &amp; compare
+              </Link>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {recentlyViewedVehicles.map((car) => (
+                <Link
+                  key={car.id}
+                  href={`/cars/${car.id}`}
+                  className="group flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-2.5 transition-colors hover:border-slate-400"
+                >
+                  <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-md bg-slate-100">
+                    <Image
+                      src={car.images[0]}
+                      alt={`${car.year} ${car.make} ${car.model}`}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-slate-900 group-hover:underline">
+                      {car.year} {car.make} {car.model}
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-slate-900 tabular-nums">
+                      {formatPrice(car.price)}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-500">
+                      {car.location}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Shop by Brand (AutoDeal / Carsome style) */}
         <div className="mb-10 border-b border-slate-200 pb-8">
           <div className="flex items-center justify-between">

@@ -206,7 +206,7 @@ export function AdminDashboardClient() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
             AutoTrust PH Operations
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
@@ -303,7 +303,7 @@ export function AdminDashboardClient() {
           <Users className="h-4 w-4" />
           User Verification (KYC)
           {pendingKycCount > 0 && (
-            <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+            <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
               {pendingKycCount}
             </span>
           )}
@@ -683,7 +683,7 @@ export function AdminDashboardClient() {
 
           {triageLoading ? (
             <div className="flex flex-col items-center justify-center py-10 text-sm text-slate-500">
-              <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+              <Loader2 className="h-6 w-6 animate-spin text-slate-700" />
               <p className="mt-2">Auditing pricing, mileage &amp; LTO documentation...</p>
             </div>
           ) : (

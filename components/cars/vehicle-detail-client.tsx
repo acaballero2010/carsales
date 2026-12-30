@@ -29,6 +29,8 @@ import {
   Calculator,
   Rotate3D,
   ArrowLeftRight,
+  Printer,
+  TrendingDown,
 } from "lucide-react";
 import { Vehicle } from "@/lib/mock-data";
 import { calculateMonthlyPayment, cn, formatMileage, formatPrice, getCodingDay } from "@/lib/utils";
@@ -60,8 +62,13 @@ export function VehicleDetailClient({
   vehicle,
   similarVehicles,
 }: VehicleDetailClientProps) {
-  const { isSaved, toggleSave, showToast } = useMarketplace();
+  const { isSaved, toggleSave, showToast, recordVehicleView, recordInquiryMetric } =
+    useMarketplace();
   const saved = isSaved(vehicle.id);
+
+  useEffect(() => {
+    recordVehicleView(vehicle.id);
+  }, [vehicle.id, recordVehicleView]);
 
   // Gallery, 360° Walkaround & Lightbox state
   const [activeIndex, setActiveIndex] = useState(0);
@@ -248,6 +255,10 @@ export function VehicleDetailClient({
       });
     }
 
+    if (type) {
+      recordInquiryMetric(vehicle.id);
+    }
+
     if (type === "test-drive") {
       showToast(`Test drive requested for ${preferredDate}! Seller will confirm shortly.`);
     } else if (type === "message") {
@@ -261,7 +272,7 @@ export function VehicleDetailClient({
   return (
     <div className="pb-28 md:pb-16">
       {/* Top Breadcrumb Bar */}
-      <div className="border-b border-slate-200 bg-white">
+      <div className="no-print border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
             href="/cars"
@@ -272,6 +283,16 @@ export function VehicleDetailClient({
           </Link>
 
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => window.print()}
+              aria-label="Print or save PDF spec sheet"
+            >
+              <Printer className="h-4 w-4" />
+              <span className="hidden sm:inline">Print / PDF</span>
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -457,7 +478,7 @@ export function VehicleDetailClient({
                     className={cn(
                       "relative aspect-[16/10] overflow-hidden rounded-xl border-2 transition-all cursor-pointer",
                       activeIndex === idx
-                        ? "border-blue-600 ring-2 ring-blue-600/20"
+                        ? "border-slate-900 ring-2 ring-slate-900/15"
                         : "border-transparent opacity-75 hover:opacity-100"
                     )}
                   >
@@ -475,7 +496,7 @@ export function VehicleDetailClient({
 
             {/* Mobile Title & Quick Price Summary (Visible on mobile/tablet) */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 lg:hidden">
-              <p className="text-xs font-semibold text-blue-600">
+              <p className="text-xs font-semibold text-slate-500">
                 {vehicle.year} • {vehicle.bodyType} • {vehicle.sellerType}
               </p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
@@ -599,6 +620,37 @@ export function VehicleDetailClient({
                     <span>Good Deal</span>
                     <span>Fair</span>
                     <span className="text-right">Above Avg</span>
+                  </div>
+                </div>
+
+                {/* Price History & Price-Drop Timeline */}
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                    Price History
+                  </p>
+                  <div className="mt-2.5 space-y-2 text-xs">
+                    {savings > 20000 && (
+                      <div className="flex items-center justify-between rounded-lg bg-emerald-50/70 px-3 py-2 text-emerald-900">
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
+                          <TrendingDown className="h-3.5 w-3.5 text-emerald-700" />
+                          Price reduced by {formatPrice(Math.round(savings * 0.45 / 1000) * 1000)}
+                        </span>
+                        <span className="font-bold tabular-nums">
+                          {formatPrice(vehicle.price)} · Current
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between px-3 py-1 text-slate-600">
+                      <span>Initial verified listing</span>
+                      <span className="font-medium tabular-nums">
+                        {formatPrice(
+                          savings > 20000
+                            ? vehicle.price + Math.round((savings * 0.45) / 1000) * 1000
+                            : vehicle.price
+                        )}{" "}
+                        · {vehicle.listedDaysAgo === 1 ? "Today" : `${vehicle.listedDaysAgo}d ago`}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -815,7 +867,7 @@ export function VehicleDetailClient({
                     </div>
                   </div>
                   <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 p-4 text-sm text-slate-700">
-                    <FileCheck2 className="h-5 w-5 text-blue-600 shrink-0" />
+                    <FileCheck2 className="h-5 w-5 text-slate-700 shrink-0" />
                     <span>
                       <strong>{vehicle.history.titleStatus}</strong> verified via LTO &amp; HPG clearance records. Guaranteed 100% flood-free, accident-free, and zero odometer tampering.
                     </span>
@@ -845,7 +897,7 @@ export function VehicleDetailClient({
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-medium text-slate-500">Est. Payment</p>
-                  <p className="text-2xl font-extrabold text-blue-600 tabular-nums">
+                  <p className="text-2xl font-bold text-slate-900 tabular-nums">
                     {formatPrice(payment.monthlyPayment)}
                     <span className="text-sm font-medium text-slate-500">/mo</span>
                   </p>
@@ -867,7 +919,7 @@ export function VehicleDetailClient({
                       className={cn(
                         "rounded-full border px-3 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer",
                         active
-                          ? "border-blue-600 bg-blue-600 text-white"
+                          ? "border-slate-900 bg-slate-900 text-white"
                           : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                       )}
                     >
@@ -1155,7 +1207,7 @@ export function VehicleDetailClient({
             <div className="sticky top-20 space-y-4">
               <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-900/5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-xs font-semibold text-blue-600">
+                  <p className="text-xs font-semibold text-slate-500">
                     {vehicle.year} • {vehicle.bodyType} • {vehicle.sellerType}
                   </p>
                   <span
@@ -1281,7 +1333,7 @@ export function VehicleDetailClient({
       </div>
 
       {/* FIXED MOBILE BOTTOM CTA BAR */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-3 pb-safe backdrop-blur-md lg:hidden">
+      <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-3 pb-safe backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2">
           <div className="mr-1 shrink-0">
             <p className="text-base font-extrabold text-slate-900 tabular-nums leading-tight">

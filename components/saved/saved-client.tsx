@@ -93,11 +93,11 @@ export function SavedClient() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             aria-label="Side-by-side vehicle comparison"
-            className="mt-8 overflow-hidden rounded-3xl border border-blue-200 bg-white shadow-md"
+            className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 bg-blue-50/70 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
               <div className="flex items-center gap-2">
-                <GitCompareArrows className="h-5 w-5 text-blue-600" />
+                <GitCompareArrows className="h-5 w-5 text-slate-700" />
                 <h2 className="text-base font-bold text-slate-900">
                   Side-by-Side Comparison ({compareVehicles.length} of 3)
                 </h2>
@@ -139,7 +139,7 @@ export function SavedClient() {
                                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                               />
                             </div>
-                            <p className="mt-2.5 text-sm font-bold text-slate-900 group-hover:text-blue-600">
+                            <p className="mt-2.5 text-sm font-bold text-slate-900 group-hover:underline">
                               {car.year} {car.make} {car.model}
                             </p>
                             <p className="text-xs font-normal text-slate-500">{car.trim}</p>

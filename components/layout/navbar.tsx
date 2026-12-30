@@ -155,7 +155,7 @@ export function Navbar() {
                 aria-label="Open account menu"
                 className="flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 pl-1.5 pr-3 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 cursor-pointer"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-800">
                   {initials}
                 </span>
                 <span className="hidden sm:inline max-w-24 truncate">
@@ -196,7 +196,7 @@ export function Navbar() {
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-800">
                     {initials}
                   </div>
                   <div className="min-w-0">
@@ -209,7 +209,7 @@ export function Navbar() {
                   </div>
                 </div>
                 {user.role === "admin" ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     Admin
                   </span>
@@ -232,9 +232,9 @@ export function Navbar() {
               </div>
 
               {user.role !== "admin" && user.verificationStatus === "unverified" && (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                   <div className="flex items-start gap-2.5">
-                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-slate-700" />
                     <div>
                       <p className="text-xs font-bold text-slate-900">
                         Verify your identity
@@ -268,7 +268,7 @@ export function Navbar() {
                 <Link
                   href="/my-listings"
                   onClick={() => setAccountOpen(false)}
-                  className="flex flex-col rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-blue-300 hover:bg-blue-50/40"
+                  className="flex flex-col rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-400 hover:bg-slate-50"
                 >
                   <Car className="h-4 w-4 text-slate-700" />
                   <span className="mt-2 text-lg font-bold text-slate-900 tabular-nums">
@@ -279,7 +279,7 @@ export function Navbar() {
                 <Link
                   href="/saved"
                   onClick={() => setAccountOpen(false)}
-                  className="flex flex-col rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-blue-300 hover:bg-blue-50/40"
+                  className="flex flex-col rounded-xl border border-slate-200 p-3.5 transition-colors hover:border-slate-400 hover:bg-slate-50"
                 >
                   <Heart className="h-4 w-4 text-rose-500" />
                   <span className="mt-2 text-lg font-bold text-slate-900 tabular-nums">

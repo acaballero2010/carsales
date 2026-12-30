@@ -154,10 +154,14 @@ interface MarketplaceContextValue {
   toggleVerified: (id: string) => void;
   getListingById: (id: string) => ManagedVehicle | undefined;
 
-  // Saved & Compare (per-user!)
+  // Saved, Compare, Recently Viewed & Analytics
   savedIds: string[];
   savedSearches: SavedSearch[];
   compareIds: string[];
+  recentlyViewedIds: string[];
+  recordVehicleView: (id: string) => void;
+  getListingMetrics: (id: string) => { views: number; saves: number; inquiries: number };
+  recordInquiryMetric: (id: string) => void;
   isSaved: (id: string) => boolean;
   toggleSave: (id: string, label?: string) => void;
   saveSearch: (label: string, queryString: string) => void;
@@ -173,6 +177,8 @@ const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
 
 const GUEST_SAVED_STORAGE_KEY = "autotrust_ph_guest_saved_v2";
 const GUEST_SEARCHES_STORAGE_KEY = "autotrust_ph_guest_searches_v1";
+const RECENTLY_VIEWED_STORAGE_KEY = "autotrust_ph_recent_v1";
+const METRICS_STORAGE_KEY = "autotrust_ph_metrics_v1";
 const COMPARE_STORAGE_KEY = "autotrust_ph_compare_cars_v1";
 const DEMO_AUTH_STORAGE_KEY = "autotrust_ph_demo_auth_v1";
 const LISTINGS_STORAGE_KEY = "autotrust_ph_listings_v1";
@@ -351,6 +357,10 @@ export function MarketplaceProvider({
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
+  const [metricsMap, setMetricsMap] = useState<
+    Record<string, { views: number; saves: number; inquiries: number }>
+  >({});
   const [hydrated, setHydrated] = useState(false);
   const [firestoreConnected, setFirestoreConnected] = useState(false);
   const [firestoreDocCount, setFirestoreDocCount] = useState(0);
@@ -371,6 +381,16 @@ export function MarketplaceProvider({
         if (rawCompare) {
           const parsed = JSON.parse(rawCompare);
           if (Array.isArray(parsed)) setCompareIds(parsed.slice(0, 3));
+        }
+        const rawRecent = localStorage.getItem(RECENTLY_VIEWED_STORAGE_KEY);
+        if (rawRecent) {
+          const parsed = JSON.parse(rawRecent);
+          if (Array.isArray(parsed)) setRecentlyViewedIds(parsed.slice(0, 6));
+        }
+        const rawMetrics = localStorage.getItem(METRICS_STORAGE_KEY);
+        if (rawMetrics) {
+          const parsed = JSON.parse(rawMetrics);
+          if (parsed && typeof parsed === "object") setMetricsMap(parsed);
         }
       } catch {}
       setHydrated(true);
@@ -1202,6 +1222,58 @@ export function MarketplaceProvider({
 
   const clearCompare = useCallback(() => setCompareIds([]), []);
 
+  const recordVehicleView = useCallback((id: string) => {
+    setRecentlyViewedIds((prev) => {
+      const next = [id, ...prev.filter((item) => item !== id)].slice(0, 6);
+      try {
+        localStorage.setItem(RECENTLY_VIEWED_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    setMetricsMap((prev) => {
+      const current = prev[id] || { views: 0, saves: 0, inquiries: 0 };
+      const next = {
+        ...prev,
+        [id]: { ...current, views: current.views + 1 },
+      };
+      try {
+        localStorage.setItem(METRICS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const recordInquiryMetric = useCallback((id: string) => {
+    setMetricsMap((prev) => {
+      const current = prev[id] || { views: 0, saves: 0, inquiries: 0 };
+      const next = {
+        ...prev,
+        [id]: { ...current, inquiries: current.inquiries + 1 },
+      };
+      try {
+        localStorage.setItem(METRICS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const getListingMetrics = useCallback(
+    (id: string) => {
+      // Deterministic realistic baseline + live session increments
+      let hash = 0;
+      for (let i = 0; i < id.length; i++) {
+        hash = (hash * 31 + id.charCodeAt(i)) % 1000;
+      }
+      const delta = metricsMap[id] || { views: 0, saves: 0, inquiries: 0 };
+      return {
+        views: 42 + (hash % 180) + delta.views,
+        saves: 4 + (hash % 18) + (savedIds.includes(id) ? 1 : 0) + delta.saves,
+        inquiries: 1 + (hash % 6) + delta.inquiries,
+      };
+    },
+    [metricsMap, savedIds]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <MarketplaceContext.Provider
@@ -1232,6 +1304,10 @@ export function MarketplaceProvider({
           savedIds,
           savedSearches,
           compareIds,
+          recentlyViewedIds,
+          recordVehicleView,
+          getListingMetrics,
+          recordInquiryMetric,
           isSaved,
           toggleSave,
           saveSearch,

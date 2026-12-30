@@ -15,6 +15,9 @@ import {
   LogIn,
   CarFront,
   RotateCcw,
+  Eye,
+  Heart,
+  MessageSquare,
 } from "lucide-react";
 import { ListingStatus } from "@/lib/mock-data";
 import { cn, formatMileage, formatPrice } from "@/lib/utils";
@@ -63,6 +66,7 @@ export function MyListingsClient() {
     user,
     loginAsDemo,
     listings,
+    getListingMetrics,
     updateListing,
     deleteListing,
     setListingStatus,
@@ -147,7 +151,7 @@ export function MyListingsClient() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
             Seller Workspace • {user.name}
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
@@ -224,6 +228,7 @@ export function MyListingsClient() {
           {filtered.map((car) => {
             const badge = STATUS_BADGE[car.status];
             const StatusIcon = badge.icon;
+            const metrics = getListingMetrics(car.id);
             return (
               <div
                 key={car.id}
@@ -264,6 +269,30 @@ export function MyListingsClient() {
                         • {formatMileage(car.mileage)} • {car.location}
                       </span>
                     </p>
+                    {/* Seller Performance Metrics */}
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500 tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="h-3.5 w-3.5 text-slate-400" />
+                        <strong className="font-semibold text-slate-700">
+                          {metrics.views}
+                        </strong>{" "}
+                        views
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Heart className="h-3.5 w-3.5 text-slate-400" />
+                        <strong className="font-semibold text-slate-700">
+                          {metrics.saves}
+                        </strong>{" "}
+                        saves
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MessageSquare className="h-3.5 w-3.5 text-slate-400" />
+                        <strong className="font-semibold text-slate-700">
+                          {metrics.inquiries}
+                        </strong>{" "}
+                        inquiries
+                      </span>
+                    </div>
                   </div>
                 </div>
 
