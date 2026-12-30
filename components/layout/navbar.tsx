@@ -52,6 +52,7 @@ export function Navbar() {
     { href: "/cars", label: "Browse Cars" },
     { href: "/sell", label: "Sell Your Car" },
     { href: "/my-listings", label: "My Listings" },
+    { href: "/messages", label: "Messages" },
     { href: "/admin", label: "Admin" },
   ];
 

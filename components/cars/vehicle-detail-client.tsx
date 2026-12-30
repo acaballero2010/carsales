@@ -27,6 +27,8 @@ import {
   Phone,
   FileCheck2,
   Calculator,
+  Rotate3D,
+  ArrowLeftRight,
 } from "lucide-react";
 import { Vehicle } from "@/lib/mock-data";
 import { calculateMonthlyPayment, cn, formatMileage, formatPrice, getCodingDay } from "@/lib/utils";
@@ -61,16 +63,54 @@ export function VehicleDetailClient({
   const { isSaved, toggleSave, showToast } = useMarketplace();
   const saved = isSaved(vehicle.id);
 
-  // Gallery & Lightbox state
+  // Gallery, 360° Walkaround & Lightbox state
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [hotspotsOpen, setHotspotsOpen] = useState(false);
+  const [activeHotspot, setActiveHotspot] = useState<number | null>(1);
   const touchStartX = useRef<number | null>(null);
 
-  // Financing calculator state (PH standard 20% DP, 8.5% APR)
+  // Financing calculator state (PH standard 20% DP, 8.5% APR + Trade-In)
   const [downPayment, setDownPayment] = useState(Math.round(vehicle.price * 0.2));
+  const [tradeInValue, setTradeInValue] = useState(0);
   const [loanTerm, setLoanTerm] = useState(60);
   const [interestRate, setInterestRate] = useState(8.5);
   const [dailyKm, setDailyKm] = useState(35);
+
+  const INSPECTION_HOTSPOTS = [
+    {
+      id: 1,
+      x: 24,
+      y: 62,
+      title: "Front Bumper & Paint Depth",
+      note: "Factory paint thickness verified (115–125 μm). Light normal-wear stone chip on lower lip noted during inspection.",
+      status: "Passed · Minor Wear",
+    },
+    {
+      id: 2,
+      x: 42,
+      y: 44,
+      title: "Engine Bay & OBD-II Scan",
+      note: "Zero fault codes, clean oil & coolant levels, smooth cold start and idle stability verified.",
+      status: "Passed · 38/38",
+    },
+    {
+      id: 3,
+      x: 72,
+      y: 68,
+      title: "Tires, Alloys & Brake Pads",
+      note: "Matched set with ~75% tread remaining; front & rear brake pads above 70% life.",
+      status: "Passed · 32/32",
+    },
+    {
+      id: 4,
+      x: 56,
+      y: 36,
+      title: "Cabin, Aircon & Flood Check",
+      note: "Dry carpet padding, clean seat rails, non-smoker upholstery, and ice-cold dual-zone aircon.",
+      status: "Passed · Flood-Free",
+    },
+  ];
 
   // Action modal state
   const [activeModal, setActiveModal] = useState<ActionModalType>(null);
@@ -82,9 +122,12 @@ export function VehicleDetailClient({
     `Hi, is the ${vehicle.year} ${vehicle.make} ${vehicle.model} still available?`
   );
 
+  const effectiveDown = Math.min(vehicle.price, downPayment + tradeInValue);
+
   const payment = useMemo(
-    () => calculateMonthlyPayment(vehicle.price, downPayment, loanTerm, interestRate),
-    [vehicle.price, downPayment, loanTerm, interestRate]
+    () =>
+      calculateMonthlyPayment(vehicle.price, effectiveDown, loanTerm, interestRate),
+    [vehicle.price, effectiveDown, loanTerm, interestRate]
   );
 
   // PH Bank Cash-Out & AI TCO / Offer Coach metrics
@@ -92,7 +135,8 @@ export function VehicleDetailClient({
     const chattelFee = Math.round((payment.loanAmount * 0.025) / 100) * 100;
     const annualInsurance = Math.round((vehicle.price * 0.022) / 100) * 100;
     const ltoTransfer = 6500;
-    const totalCashOut = downPayment + chattelFee + annualInsurance + ltoTransfer;
+    const netDownCash = Math.max(0, downPayment - tradeInValue);
+    const totalCashOut = netDownCash + chattelFee + annualInsurance + ltoTransfer;
 
     const kmLMatch = vehicle.fuelEconomy.match(/(\d+(?:\.\d+)?)\s*km\/L/i);
     const kmPerLiter = kmLMatch ? parseFloat(kmLMatch[1]) : 12;
@@ -125,7 +169,7 @@ export function VehicleDetailClient({
       offerRangeLow,
       belowMarketPct,
     };
-  }, [vehicle, downPayment, payment, dailyKm]);
+  }, [vehicle, downPayment, tradeInValue, payment, dailyKm]);
 
   const savings = vehicle.marketAvgPrice - vehicle.price;
   const coding = getCodingDay(vehicle.vin || vehicle.stockNumber, vehicle.fuelType);
@@ -290,18 +334,59 @@ export function VehicleDetailClient({
                   </Badge>
                 </div>
 
-                {/* Expand Lightbox Button */}
-                <button
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  aria-label="Open fullscreen photo gallery"
-                  className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-slate-900/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-slate-900 cursor-pointer"
-                >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  <span className="tabular-nums">
-                    {activeIndex + 1} / {totalImages}
-                  </span>
-                </button>
+                {/* Top Right Controls: 360° Hotspots + Expand Lightbox */}
+                <div className="absolute right-4 top-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setHotspotsOpen((prev) => !prev)}
+                    className={cn(
+                      "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-sm transition-colors cursor-pointer",
+                      hotspotsOpen
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "bg-slate-900/75 text-white hover:bg-slate-900"
+                    )}
+                  >
+                    <Rotate3D className="h-3.5 w-3.5" />
+                    <span>{hotspotsOpen ? "Hide Hotspots" : "360° & Hotspots"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="Open fullscreen photo gallery"
+                    className="flex items-center gap-1.5 rounded-full bg-slate-900/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-slate-900 cursor-pointer"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">
+                      {activeIndex + 1} / {totalImages}
+                    </span>
+                  </button>
+                </div>
+
+                {/* Clickable Inspection Hotspots Overlay */}
+                {hotspotsOpen &&
+                  INSPECTION_HOTSPOTS.map((spot) => {
+                    const isSelected = activeHotspot === spot.id;
+                    return (
+                      <button
+                        key={spot.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveHotspot(spot.id);
+                        }}
+                        style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                        aria-label={`Inspect ${spot.title}`}
+                        className={cn(
+                          "absolute z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-md transition-transform cursor-pointer",
+                          isSelected
+                            ? "scale-110 border-white bg-slate-900 text-white"
+                            : "border-white bg-emerald-600/95 text-white hover:scale-110"
+                        )}
+                      >
+                        {spot.id}
+                      </button>
+                    );
+                  })}
 
                 {/* Prev / Next Arrows */}
                 <button
@@ -321,6 +406,45 @@ export function VehicleDetailClient({
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
+
+              {/* Interactive 360° Angle Scrubber & Selected Hotspot Note */}
+              {hotspotsOpen && (
+                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                      <Rotate3D className="h-4 w-4 text-slate-500" />
+                      360° Walkaround Angle ({Math.round(((activeIndex + 1) / totalImages) * 360)}°)
+                    </span>
+                    <div className="w-40">
+                      <Slider
+                        value={[activeIndex]}
+                        min={0}
+                        max={Math.max(0, totalImages - 1)}
+                        step={1}
+                        onValueChange={([v]) => setActiveIndex(v)}
+                        aria-label="Scrub 360 walkaround angle"
+                      />
+                    </div>
+                  </div>
+                  {activeHotspot && (() => {
+                    const spot = INSPECTION_HOTSPOTS.find((s) => s.id === activeHotspot);
+                    if (!spot) return null;
+                    return (
+                      <div className="flex flex-col justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">
+                            Pin #{spot.id} — {spot.title}
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-600">{spot.note}</p>
+                        </div>
+                        <span className="shrink-0 self-start rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200 sm:self-center">
+                          {spot.status}
+                        </span>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
 
               {/* Thumbnail Strip */}
               <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
@@ -814,7 +938,58 @@ export function VehicleDetailClient({
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-4 text-center text-xs">
+              {/* Trade-In Value Deduction (Carvana / AutoDeal style) */}
+              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ArrowLeftRight className="h-4 w-4 text-slate-600" />
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">
+                        Trade-In Value Credit
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Deduct your current car&apos;s estimated value from your loan &amp; cash-out
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-emerald-700 tabular-nums">
+                    {tradeInValue > 0 ? `-${formatPrice(tradeInValue)}` : "None"}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {[0, 250000, 450000, 650000].map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() =>
+                        setTradeInValue(Math.min(val, Math.round(vehicle.price * 0.6)))
+                      }
+                      className={cn(
+                        "rounded-md border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer",
+                        tradeInValue === val
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                      )}
+                    >
+                      {val === 0 ? "No Trade-In" : formatPrice(val)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-3">
+                  <Slider
+                    value={[tradeInValue]}
+                    min={0}
+                    max={Math.min(900000, Math.round(vehicle.price * 0.65))}
+                    step={25000}
+                    onValueChange={([v]) => setTradeInValue(v)}
+                    aria-label="Trade-in credit value"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-4 text-center text-xs">
                 <div>
                   <p className="text-slate-500">Loan Amount</p>
                   <p className="mt-1 text-sm font-bold text-slate-900 tabular-nums">

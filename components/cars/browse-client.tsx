@@ -15,6 +15,7 @@ import {
   GitCompareArrows,
   Loader2,
   MapPin,
+  Bell,
 } from "lucide-react";
 import {
   VEHICLES,
@@ -93,7 +94,7 @@ const DEFAULT_FILTERS: FilterState = {
 
 export function BrowseClient() {
   const searchParams = useSearchParams();
-  const { publishedListings, compareIds, clearCompare } = useMarketplace();
+  const { publishedListings, compareIds, clearCompare, saveSearch } = useMarketplace();
 
   // AI Car Match Concierge state
   const [aiPrompt, setAiPrompt] = useState("");
@@ -168,6 +169,21 @@ export function BrowseClient() {
     setFilters(DEFAULT_FILTERS);
     setSortBy("best");
     setAiResult(null);
+  };
+
+  const handleSaveCurrentSearch = () => {
+    const params = new URLSearchParams();
+    if (filters.query.trim()) params.set("q", filters.query.trim());
+    if (filters.make) params.set("make", filters.make);
+    if (filters.bodyTypes[0]) params.set("bodyType", filters.bodyTypes[0]);
+    if (filters.fuelTypes[0]) params.set("fuelType", filters.fuelTypes[0]);
+    if (filters.maxPrice < DEFAULT_FILTERS.maxPrice) {
+      params.set("maxPrice", String(filters.maxPrice));
+    }
+    if (filters.location) params.set("location", filters.location);
+
+    const label = activeChips.map((c) => c.label).slice(0, 3).join(" · ") || "All Verified Cars";
+    saveSearch(label, params.toString());
   };
 
   const runAiMatch = async (promptText: string) => {
@@ -922,6 +938,14 @@ export function BrowseClient() {
                 </button>
               </motion.span>
             ))}
+            <button
+              type="button"
+              onClick={handleSaveCurrentSearch}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-900 hover:bg-slate-50 cursor-pointer"
+            >
+              <Bell className="h-3 w-3" />
+              Save search &amp; alerts
+            </button>
             <button
               type="button"
               onClick={resetFilters}

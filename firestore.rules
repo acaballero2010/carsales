@@ -74,7 +74,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Buyer inquiries (Test Drives, Seller Messages, Offers)
+    // Buyer inquiries & live two-way chat threads (Test Drives, Seller Messages, Offers)
     match /inquiries/{inquiryId} {
       allow create: if request.resource.data.vehicleId is string &&
                        request.resource.data.buyerEmail is string;
@@ -84,7 +84,13 @@ service cloud.firestore {
           (request.auth.token.email != null && resource.data.buyerEmail == request.auth.token.email)
         )
       );
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.buyerUid == request.auth.uid ||
+          (request.auth.token.email != null && resource.data.buyerEmail == request.auth.token.email)
+        )
+      );
+      allow delete: if isAdmin();
     }
   }
 }

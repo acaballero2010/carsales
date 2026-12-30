@@ -12,6 +12,9 @@ import {
   ShieldCheck,
   CheckCircle2,
   Search,
+  Bell,
+  BellOff,
+  Trash2,
 } from "lucide-react";
 import { calculateMonthlyPayment, formatMileage, formatPrice } from "@/lib/utils";
 import { useMarketplace } from "@/components/providers/marketplace-provider";
@@ -19,7 +22,16 @@ import { Button } from "@/components/ui/button";
 import { VehicleCard } from "@/components/cars/vehicle-card";
 
 export function SavedClient() {
-  const { listings, savedIds, compareIds, toggleCompare, clearCompare } = useMarketplace();
+  const {
+    listings,
+    savedIds,
+    savedSearches,
+    deleteSavedSearch,
+    toggleSearchAlert,
+    compareIds,
+    toggleCompare,
+    clearCompare,
+  } = useMarketplace();
 
   const savedVehicles = useMemo(
     () =>
@@ -247,6 +259,83 @@ export function SavedClient() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      {/* Saved Searches & Price-Drop Alerts */}
+      {savedSearches.length > 0 && (
+        <section
+          aria-label="Saved searches and price-drop alerts"
+          className="mt-8 rounded-xl border border-slate-200 bg-white p-5"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Saved Searches &amp; Price-Drop Alerts ({savedSearches.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Get notified when new verified cars match your saved filters or drop in price.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-3 divide-y divide-slate-100">
+            {savedSearches.map((srch) => (
+              <div
+                key={srch.id}
+                className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+              >
+                <div>
+                  <Link
+                    href={`/cars${srch.queryString ? `?${srch.queryString}` : ""}`}
+                    className="text-sm font-semibold text-slate-900 hover:underline"
+                  >
+                    {srch.label}
+                  </Link>
+                  <p className="text-xs text-slate-400">Saved {srch.createdAt}</p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleSearchAlert(srch.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                      srch.priceAlerts
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-slate-200 bg-slate-50 text-slate-500"
+                    }`}
+                  >
+                    {srch.priceAlerts ? (
+                      <>
+                        <Bell className="h-3.5 w-3.5" />
+                        Alerts On
+                      </>
+                    ) : (
+                      <>
+                        <BellOff className="h-3.5 w-3.5" />
+                        Paused
+                      </>
+                    )}
+                  </button>
+                  <Button asChild variant="outline" size="sm">
+                    <Link
+                      href={`/cars${srch.queryString ? `?${srch.queryString}` : ""}`}
+                    >
+                      View Matches
+                    </Link>
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => deleteSavedSearch(srch.id)}
+                    aria-label={`Delete saved search ${srch.label}`}
+                    className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Saved Vehicles Grid or Empty State */}
       {savedVehicles.length === 0 ? (

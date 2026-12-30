@@ -54,6 +54,14 @@ export interface KycInfo {
   submittedAt: string;
 }
 
+export interface SavedSearch {
+  id: string;
+  label: string;
+  queryString: string;
+  priceAlerts: boolean;
+  createdAt: string;
+}
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -148,9 +156,13 @@ interface MarketplaceContextValue {
 
   // Saved & Compare (per-user!)
   savedIds: string[];
+  savedSearches: SavedSearch[];
   compareIds: string[];
   isSaved: (id: string) => boolean;
   toggleSave: (id: string, label?: string) => void;
+  saveSearch: (label: string, queryString: string) => void;
+  deleteSavedSearch: (id: string) => void;
+  toggleSearchAlert: (id: string) => void;
   isComparing: (id: string) => boolean;
   toggleCompare: (id: string) => void;
   clearCompare: () => void;
@@ -160,6 +172,7 @@ interface MarketplaceContextValue {
 const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
 
 const GUEST_SAVED_STORAGE_KEY = "autotrust_ph_guest_saved_v2";
+const GUEST_SEARCHES_STORAGE_KEY = "autotrust_ph_guest_searches_v1";
 const COMPARE_STORAGE_KEY = "autotrust_ph_compare_cars_v1";
 const DEMO_AUTH_STORAGE_KEY = "autotrust_ph_demo_auth_v1";
 const LISTINGS_STORAGE_KEY = "autotrust_ph_listings_v1";
@@ -336,6 +349,7 @@ export function MarketplaceProvider({
   const [allUsers, setAllUsers] = useState<AuthUser[]>([]);
   const [listings, setListings] = useState<ManagedVehicle[]>(buildInitialListings);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [firestoreConnected, setFirestoreConnected] = useState(false);
@@ -373,12 +387,15 @@ export function MarketplaceProvider({
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
         setUser(null);
-        // Load guest savedIds (starts empty for fresh visitors)
+        // Load guest savedIds & searches (starts empty for fresh visitors)
         try {
           const rawGuest = localStorage.getItem(GUEST_SAVED_STORAGE_KEY);
           setSavedIds(rawGuest ? JSON.parse(rawGuest) : []);
+          const rawSearches = localStorage.getItem(GUEST_SEARCHES_STORAGE_KEY);
+          setSavedSearches(rawSearches ? JSON.parse(rawSearches) : []);
         } catch {
           setSavedIds([]);
+          setSavedSearches([]);
         }
         setAuthLoading(false);
         return;
@@ -457,6 +474,11 @@ export function MarketplaceProvider({
             if (data.location) location = data.location;
             if (data.phone) phone = data.phone;
             if (Array.isArray(data.savedIds)) userSaved = data.savedIds;
+            if (Array.isArray(data.savedSearches)) {
+              setSavedSearches(data.savedSearches as SavedSearch[]);
+            } else {
+              setSavedSearches([]);
+            }
           } else {
             // Brand-new real user starts with 0 saved vehicles & unverified status
             await syncUserProfileToFirestore(
@@ -799,6 +821,7 @@ export function MarketplaceProvider({
     } catch {}
     setUser(null);
     setSavedIds([]);
+    setSavedSearches([]);
     setCompareIds([]);
     if (auth) {
       await firebaseSignOut(auth).catch(() => {});
@@ -1094,6 +1117,68 @@ export function MarketplaceProvider({
     [showToast]
   );
 
+  const persistSavedSearches = useCallback((next: SavedSearch[]) => {
+    if (auth?.currentUser && db) {
+      setDoc(
+        doc(db, "users", auth.currentUser.uid),
+        { savedSearches: next, updatedAt: new Date().toISOString() },
+        { merge: true }
+      ).catch(() => {});
+    } else {
+      try {
+        localStorage.setItem(GUEST_SEARCHES_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+    }
+  }, []);
+
+  const saveSearch = useCallback(
+    (label: string, queryString: string) => {
+      setSavedSearches((prev) => {
+        if (prev.some((s) => s.queryString === queryString)) {
+          showToast("This search is already saved", "info");
+          return prev;
+        }
+        const entry: SavedSearch = {
+          id: `srch-${Date.now()}`,
+          label,
+          queryString,
+          priceAlerts: true,
+          createdAt: new Date().toISOString().slice(0, 10),
+        };
+        const next = [entry, ...prev].slice(0, 10);
+        persistSavedSearches(next);
+        showToast("Search saved — price-drop alerts enabled");
+        return next;
+      });
+    },
+    [persistSavedSearches, showToast]
+  );
+
+  const deleteSavedSearch = useCallback(
+    (id: string) => {
+      setSavedSearches((prev) => {
+        const next = prev.filter((s) => s.id !== id);
+        persistSavedSearches(next);
+        return next;
+      });
+      showToast("Saved search removed", "info");
+    },
+    [persistSavedSearches, showToast]
+  );
+
+  const toggleSearchAlert = useCallback(
+    (id: string) => {
+      setSavedSearches((prev) => {
+        const next = prev.map((s) =>
+          s.id === id ? { ...s, priceAlerts: !s.priceAlerts } : s
+        );
+        persistSavedSearches(next);
+        return next;
+      });
+    },
+    [persistSavedSearches]
+  );
+
   const isComparing = useCallback(
     (id: string) => compareIds.includes(id),
     [compareIds]
@@ -1145,9 +1230,13 @@ export function MarketplaceProvider({
           toggleVerified,
           getListingById,
           savedIds,
+          savedSearches,
           compareIds,
           isSaved,
           toggleSave,
+          saveSearch,
+          deleteSavedSearch,
+          toggleSearchAlert,
           isComparing,
           toggleCompare,
           clearCompare,

@@ -10,7 +10,6 @@ import {
   MessageSquare,
   User,
   CheckCircle2,
-  Clock,
   Car,
   LayoutDashboard,
   LogOut,
@@ -30,7 +29,6 @@ import { Button } from "@/components/ui/button";
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { user, logout, savedIds } = useMarketplace();
-  const [messagesOpen, setMessagesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   // Hide on vehicle detail page where fixed mobile CTA bar takes over bottom slot
@@ -86,17 +84,19 @@ export function MobileBottomNav() {
             <span className="-mt-0.5">Sell</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setMessagesOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium text-slate-500 cursor-pointer"
+          <Link
+            href="/messages"
+            className={cn(
+              "flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium transition-colors",
+              pathname === "/messages" ? "text-slate-900 font-semibold" : "text-slate-500"
+            )}
           >
             <span className="relative">
               <MessageSquare className="h-5 w-5" />
-              <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-emerald-600" />
             </span>
             <span>Messages</span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -113,60 +113,6 @@ export function MobileBottomNav() {
           </button>
         </div>
       </nav>
-
-      {/* Messages Modal */}
-      <Dialog open={messagesOpen} onOpenChange={setMessagesOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Messages</DialogTitle>
-            <DialogDescription>
-              Direct conversations with verified dealers and private sellers.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 pt-1">
-            <Link
-              href="/cars/2023-toyota-fortuner-ltd-4x2"
-              onClick={() => setMessagesOpen(false)}
-              className="block rounded-xl border border-slate-200 p-3.5 transition-colors hover:bg-slate-50"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-900">
-                  AutoTrust Certified Hub — Alabang
-                </p>
-                <span className="flex items-center gap-1 text-[11px] text-slate-400">
-                  <Clock className="h-3 w-3" /> 12m ago
-                </span>
-              </div>
-              <p className="mt-1 text-xs font-medium text-blue-600">
-                2023 Toyota Fortuner 2.8 LTD 4x2
-              </p>
-              <p className="mt-1 text-xs text-slate-600">
-                Hi Miguel! The Fortuner LTD is ready for your test drive tomorrow at 2:00 PM in Alabang.
-              </p>
-            </Link>
-            <Link
-              href="/cars/2023-toyota-vios-xle-cvt"
-              onClick={() => setMessagesOpen(false)}
-              className="block rounded-xl border border-slate-200 p-3.5 transition-colors hover:bg-slate-50"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-900">
-                  South Metro Certified Motors
-                </p>
-                <span className="flex items-center gap-1 text-[11px] text-slate-400">
-                  <Clock className="h-3 w-3" /> 2h ago
-                </span>
-              </div>
-              <p className="mt-1 text-xs font-medium text-blue-600">
-                2023 Toyota Vios 1.3 XLE CVT
-              </p>
-              <p className="mt-1 text-xs text-slate-600">
-                Complete LTO OR/CR and flood-free inspection report attached. Ready for viewing in Las Piñas!
-              </p>
-            </Link>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* Profile Modal */}
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
